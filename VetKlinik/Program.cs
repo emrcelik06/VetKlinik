@@ -29,7 +29,8 @@ builder.Services
         o.Password.RequireNonAlphanumeric = false;
     })
     .AddRoles<IdentityRole>()
-    .AddEntityFrameworkStores<ApplicationDbContext>();
+    .AddEntityFrameworkStores<ApplicationDbContext>()
+    .AddErrorDescriber<TurkceIdentityHatalari>(); // Identity hata mesajları Türkçe
 
 builder.Services.AddControllersWithViews();
 builder.Services.AddRazorPages(); // Identity'nin Login/Register sayfaları Razor Pages'tir
