@@ -1,0 +1,22 @@
+@model Hizmet
+@{
+    ViewData["Title"] = "Yeni Hizmet";
+}
+
+<h1 class="h3 mb-3">Admin Paneli</h1>
+<partial name="_AdminMenu" />
+
+<div class="row">
+    <div class="col-lg-7">
+        <h2 class="h5 mb-3">Yeni Hizmet</h2>
+        <form asp-action="Create" method="post">
+            <partial name="_Form" model="Model" />
+            <button type="submit" class="btn btn-primary">Kaydet</button>
+            <a asp-action="Index" class="btn btn-outline-secondary">İptal</a>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

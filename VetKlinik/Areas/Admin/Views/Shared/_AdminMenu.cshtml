@@ -1,0 +1,13 @@
+@{
+    // Aktif sekmeyi vurgulamak için o anki controller adı
+    var aktif = ViewContext.RouteData.Values["controller"]?.ToString();
+}
+<ul class="nav nav-tabs mb-4">
+    <li class="nav-item">
+        <a class="nav-link @(aktif == "Home" ? "active" : "")" asp-area="Admin" asp-controller="Home" asp-action="Index">Panel</a>
+    </li>
+    <li class="nav-item">
+        <a class="nav-link @(aktif == "Hizmetler" ? "active" : "")" asp-area="Admin" asp-controller="Hizmetler" asp-action="Index">Hizmetler</a>
+    </li>
+    @* Veteriner, Evcil Hayvan, Aşı, Randevu sekmeleri sonraki günlerde eklenecek *@
+</ul>

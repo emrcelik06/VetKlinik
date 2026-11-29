@@ -1,0 +1,50 @@
+@{
+    ViewData["Title"] = "Admin Paneli";
+}
+
+<h1 class="h3 mb-3">Admin Paneli</h1>
+<partial name="_AdminMenu" />
+
+<div class="row g-3">
+    <div class="col-6 col-md-4 col-lg">
+        <div class="card text-center h-100">
+            <div class="card-body">
+                <div class="display-6">@ViewBag.HizmetSayisi</div>
+                <div class="text-muted">Hizmet</div>
+                <a asp-controller="Hizmetler" asp-action="Index" class="stretched-link"></a>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-md-4 col-lg">
+        <div class="card text-center h-100">
+            <div class="card-body">
+                <div class="display-6">@ViewBag.VeterinerSayisi</div>
+                <div class="text-muted">Veteriner</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-md-4 col-lg">
+        <div class="card text-center h-100">
+            <div class="card-body">
+                <div class="display-6">@ViewBag.UyeSayisi</div>
+                <div class="text-muted">Üye</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-md-4 col-lg">
+        <div class="card text-center h-100">
+            <div class="card-body">
+                <div class="display-6">@ViewBag.HayvanSayisi</div>
+                <div class="text-muted">Evcil Hayvan</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-md-4 col-lg">
+        <div class="card text-center h-100 border-warning">
+            <div class="card-body">
+                <div class="display-6">@ViewBag.BekleyenRandevu</div>
+                <div class="text-muted">Bekleyen Randevu</div>
+            </div>
+        </div>
+    </div>
+</div>

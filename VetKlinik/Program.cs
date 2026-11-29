@@ -1,4 +1,6 @@
+using System.Globalization;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Localization;
 using Microsoft.EntityFrameworkCore;
 using VetKlinik.Data;
 using VetKlinik.Models;
@@ -32,7 +34,15 @@ builder.Services
     .AddEntityFrameworkStores<ApplicationDbContext>()
     .AddErrorDescriber<TurkceIdentityHatalari>(); // Identity hata mesajları Türkçe
 
-builder.Services.AddControllersWithViews();
+builder.Services.AddControllersWithViews(o =>
+{
+    // Model binding'in İngilizce varsayılan hata mesajlarını Türkçeleştir
+    var m = o.ModelBindingMessageProvider;
+    m.SetValueMustBeANumberAccessor(alan => $"{alan} alanına geçerli bir sayı giriniz.");
+    m.SetAttemptedValueIsInvalidAccessor((deger, alan) => $"'{deger}', {alan} için geçerli bir değer değil.");
+    m.SetValueMustNotBeNullAccessor(alan => $"{alan} alanı zorunludur.");
+    m.SetMissingBindRequiredValueAccessor(alan => $"{alan} alanı zorunludur.");
+});
 builder.Services.AddRazorPages(); // Identity'nin Login/Register sayfaları Razor Pages'tir
 
 var app = builder.Build();
@@ -42,6 +52,18 @@ if (!app.Environment.IsDevelopment())
     app.UseExceptionHandler("/Home/Error");
     app.UseHsts();
 }
+
+// ---------------------------------------------------------------
+// Kültür: uygulama her bilgisayarda Türkçe çalışsın
+// (ondalık ayırıcı virgül: 750,50 ; tarih: 29.11.2026)
+// ---------------------------------------------------------------
+var tr = new CultureInfo("tr-TR");
+app.UseRequestLocalization(new RequestLocalizationOptions
+{
+    DefaultRequestCulture = new RequestCulture(tr),
+    SupportedCultures = new[] { tr },
+    SupportedUICultures = new[] { tr }
+});
 
 app.UseHttpsRedirection();
 app.UseRouting();
