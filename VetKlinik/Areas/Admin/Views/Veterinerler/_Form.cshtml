@@ -1,0 +1,101 @@
+@using VetKlinik.Models.ViewModels
+@model VeterinerFormVM
+@* Create ve Edit sayfalarının ortak form alanları *@
+
+<div asp-validation-summary="ModelOnly" class="alert alert-danger py-2"></div>
+
+<div class="row">
+    <div class="col-md-8 mb-3">
+        <label asp-for="AdSoyad" class="form-label"></label>
+        <input asp-for="AdSoyad" class="form-control" />
+        <span asp-validation-for="AdSoyad" class="text-danger small"></span>
+    </div>
+    <div class="col-md-4 mb-3">
+        <label asp-for="Unvan" class="form-label"></label>
+        <input asp-for="Unvan" class="form-control" placeholder="Vet. Hekim" />
+        <span asp-validation-for="Unvan" class="text-danger small"></span>
+    </div>
+</div>
+
+@* ---------- Uzmanlık alanları (çoka-çok) ---------- *@
+<fieldset class="mb-3">
+    <legend class="form-label fs-6 fw-semibold">Uzmanlık Alanları</legend>
+    @foreach (var u in Model.TumUzmanliklar)
+    {
+        <div class="form-check form-check-inline">
+            <input class="form-check-input" type="checkbox" name="SeciliUzmanlikIdleri"
+                   id="uz_@u.Id" value="@u.Id" checked="@Model.SeciliUzmanlikIdleri.Contains(u.Id)" />
+            <label class="form-check-label" for="uz_@u.Id">@u.Ad</label>
+        </div>
+    }
+</fieldset>
+
+@* ---------- Verebildiği hizmetler (çoka-çok) ---------- *@
+<fieldset class="mb-3">
+    <legend class="form-label fs-6 fw-semibold">Verebildiği Hizmetler</legend>
+    @foreach (var h in Model.TumHizmetler)
+    {
+        <div class="form-check form-check-inline">
+            <input class="form-check-input" type="checkbox" name="SeciliHizmetIdleri"
+                   id="hz_@h.Id" value="@h.Id" checked="@Model.SeciliHizmetIdleri.Contains(h.Id)" />
+            <label class="form-check-label" for="hz_@h.Id">@h.Ad</label>
+        </div>
+    }
+    <div><span asp-validation-for="SeciliHizmetIdleri" class="text-danger small"></span></div>
+</fieldset>
+
+@* ---------- Haftalık müsaitlik ---------- *@
+<fieldset class="mb-3">
+    <legend class="form-label fs-6 fw-semibold">Haftalık Müsaitlik</legend>
+    <div class="form-text mb-2">Hayvan sahipleri yalnızca bu saatler içinde randevu alabilir. Klinik: Hafta içi 09:00–18:00, Cumartesi 10:00–14:00, Pazar kapalı.</div>
+    <table class="table table-sm align-middle" style="max-width:560px">
+        <thead>
+            <tr><th>Gün</th><th class="text-center">Müsait</th><th>Başlangıç</th><th>Bitiş</th></tr>
+        </thead>
+        <tbody>
+            @for (int i = 0; i < Model.Gunler.Count; i++)
+            {
+                var g = Model.Gunler[i];
+                <tr>
+                    <td>
+                        @VeterinerFormVM.GunAdi(g.Gun)
+                        <input type="hidden" name="Gunler[@i].Gun" value="@((int)g.Gun)" />
+                    </td>
+                    <td class="text-center">
+                        <input type="checkbox" class="form-check-input" name="Gunler[@i].Aktif" value="true" checked="@g.Aktif" />
+                        <input type="hidden" name="Gunler[@i].Aktif" value="false" />
+                    </td>
+                    <td><input type="time" class="form-control form-control-sm" name="Gunler[@i].Baslangic" value="@g.Baslangic.ToString("HH:mm")" step="900" /></td>
+                    <td><input type="time" class="form-control form-control-sm" name="Gunler[@i].Bitis" value="@g.Bitis.ToString("HH:mm")" step="900" /></td>
+                </tr>
+                <tr class="border-0"><td colspan="4" class="p-0 border-0"><span asp-validation-for="Gunler[i].Bitis" class="text-danger small"></span></td></tr>
+            }
+        </tbody>
+    </table>
+    <span asp-validation-for="Gunler" class="text-danger small"></span>
+</fieldset>
+
+@* ---------- Giriş hesabı ---------- *@
+<fieldset class="mb-3">
+    <legend class="form-label fs-6 fw-semibold">Sisteme Giriş Hesabı</legend>
+    @if (Model.MevcutEmail is not null)
+    {
+        <p class="mb-0">Bu hekimin giriş hesabı: <strong>@Model.MevcutEmail</strong> <span class="badge text-bg-secondary">Veteriner rolü</span></p>
+    }
+    else
+    {
+        <div class="form-text mb-2">İsteğe bağlı. Doldurulursa hekim kendi randevularını onaylayıp muayene notu girebilir.</div>
+        <div class="row">
+            <div class="col-md-7 mb-2">
+                <label asp-for="Email" class="form-label"></label>
+                <input asp-for="Email" class="form-control" autocomplete="off" />
+                <span asp-validation-for="Email" class="text-danger small"></span>
+            </div>
+            <div class="col-md-5 mb-2">
+                <label asp-for="Sifre" class="form-label"></label>
+                <input asp-for="Sifre" class="form-control" autocomplete="new-password" />
+                <span asp-validation-for="Sifre" class="text-danger small"></span>
+            </div>
+        </div>
+    }
+</fieldset>

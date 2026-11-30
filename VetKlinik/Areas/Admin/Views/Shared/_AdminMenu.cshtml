@@ -9,5 +9,8 @@
     <li class="nav-item">
         <a class="nav-link @(aktif == "Hizmetler" ? "active" : "")" asp-area="Admin" asp-controller="Hizmetler" asp-action="Index">Hizmetler</a>
     </li>
-    @* Veteriner, Evcil Hayvan, Aşı, Randevu sekmeleri sonraki günlerde eklenecek *@
+    <li class="nav-item">
+        <a class="nav-link @(aktif == "Veterinerler" ? "active" : "")" asp-area="Admin" asp-controller="Veterinerler" asp-action="Index">Veterinerler</a>
+    </li>
+    @* Evcil Hayvan, Aşı, Randevu sekmeleri sonraki günlerde eklenecek *@
 </ul>

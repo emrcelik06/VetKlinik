@@ -1,0 +1,71 @@
+@using VetKlinik.Models.ViewModels
+@model IEnumerable<Veteriner>
+@{
+    ViewData["Title"] = "Veterinerler";
+}
+
+<h1 class="h3 mb-3">Admin Paneli</h1>
+<partial name="_AdminMenu" />
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2 class="h5 mb-0">Veteriner Hekimler</h2>
+    <a asp-action="Create" class="btn btn-primary">+ Yeni Veteriner</a>
+</div>
+
+@if (!Model.Any())
+{
+    <div class="alert alert-info">Henüz veteriner tanımlanmamış.</div>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-hover align-middle">
+            <thead class="table-light">
+                <tr>
+                    <th>Hekim</th>
+                    <th>Uzmanlık</th>
+                    <th>Hizmetler</th>
+                    <th>Müsait Günler</th>
+                    <th>Giriş Hesabı</th>
+                    <th class="text-end" style="width:160px"></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var v in Model)
+                {
+                    var gunler = VeterinerFormVM.GunSirasi
+                        .Where(g => v.Musaitlikler.Any(m => m.Gun == g))
+                        .Select(VeterinerFormVM.GunKisa);
+                    <tr>
+                        <td>
+                            <div class="fw-semibold">@v.AdSoyad</div>
+                            <div class="text-muted small">@v.Unvan</div>
+                        </td>
+                        <td>
+                            @foreach (var u in v.Uzmanliklar.OrderBy(x => x.Ad))
+                            {
+                                <span class="badge text-bg-info me-1">@u.Ad</span>
+                            }
+                        </td>
+                        <td class="small">@string.Join(", ", v.Hizmetler.OrderBy(h => h.Ad).Select(h => h.Ad))</td>
+                        <td class="small">@string.Join(", ", gunler)</td>
+                        <td class="small">
+                            @if (v.Kullanici is not null)
+                            {
+                                <span>@v.Kullanici.Email</span>
+                            }
+                            else
+                            {
+                                <span class="text-muted">Yok</span>
+                            }
+                        </td>
+                        <td class="text-end">
+                            <a asp-action="Edit" asp-route-id="@v.Id" class="btn btn-sm btn-outline-secondary">Düzenle</a>
+                            <a asp-action="Delete" asp-route-id="@v.Id" class="btn btn-sm btn-outline-danger">Sil</a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
