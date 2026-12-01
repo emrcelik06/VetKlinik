@@ -1,0 +1,28 @@
+@using VetKlinik.Models.ViewModels
+@model AsiKaydiFormVM
+@{
+    ViewData["Title"] = "Aşı Ekle";
+}
+
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a asp-controller="Hayvanlarim" asp-action="Index">Hayvanlarım</a></li>
+        <li class="breadcrumb-item"><a asp-controller="Hayvanlarim" asp-action="Detay" asp-route-id="@Model.EvcilHayvanId">@Model.HayvanAdi</a></li>
+        <li class="breadcrumb-item active">Aşı Ekle</li>
+    </ol>
+</nav>
+
+<div class="row">
+    <div class="col-lg-7">
+        <h1 class="h4 mb-3">@Model.HayvanAdi – Aşı Ekle</h1>
+        <form asp-action="Create" method="post">
+            <partial name="_Form" model="Model" />
+            <button type="submit" class="btn btn-primary">Kaydet</button>
+            <a asp-controller="Hayvanlarim" asp-action="Detay" asp-route-id="@Model.EvcilHayvanId" class="btn btn-outline-secondary">İptal</a>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

@@ -29,3 +29,62 @@ body {
 .form-floating > .form-control-plaintext:focus::placeholder, .form-floating > .form-control:focus::placeholder {
   text-align: start;
 }
+/* =========================================================
+   VetKlinik – form alanlarının okunaklılığı
+   Bootstrap'in varsayılan çok açık gri kenarlıkları bazı
+   ekranlarda beyaz zeminde neredeyse görünmüyor. Ayrıca
+   işletim sistemi koyu temadaysa tarayıcı form kutularını
+   kendi renkleriyle boyayabiliyor. Aşağıdaki kurallar
+   kutuları her durumda net ve açık renkli gösterir.
+   ========================================================= */
+:root {
+  color-scheme: light; /* tarayıcının koyu tema renklerini form alanlarına uygulamasını engeller */
+}
+
+body {
+  background-color: #f6f7f9; /* sayfa zemini hafif gri → beyaz kutular öne çıkar */
+}
+
+.form-control,
+.form-select {
+  background-color: #fff;
+  color: #212529;
+  border: 1px solid #adb5bd; /* daha koyu kenarlık */
+}
+
+.form-control::placeholder {
+  color: #8a939c;
+}
+
+.form-control:hover,
+.form-select:hover {
+  border-color: #6c757d;
+}
+
+.form-control:focus,
+.form-select:focus {
+  border-color: #258cfb;
+  background-color: #fff;
+}
+
+.form-check-input {
+  border: 1px solid #6c757d;
+}
+
+.form-label,
+legend.form-label {
+  font-weight: 600;
+}
+
+/* Hatalı alan: kenarlık kırmızı */
+.form-control.input-validation-error,
+.form-select.input-validation-error {
+  border-color: #dc3545;
+  background-color: #fff8f8;
+}
+
+/* Tablolar ve kartlar gri zeminde beyaz kalsın */
+.card,
+.table {
+  background-color: #fff;
+}

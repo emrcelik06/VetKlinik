@@ -1,0 +1,35 @@
+@using VetKlinik.Models.ViewModels
+@model AsiKaydiFormVM
+
+<div asp-validation-summary="ModelOnly" class="alert alert-danger py-2"></div>
+<input type="hidden" asp-for="EvcilHayvanId" />
+<input type="hidden" asp-for="HayvanAdi" />
+
+<div class="mb-3">
+    <label asp-for="AsiAdi" class="form-label"></label>
+    <input asp-for="AsiAdi" class="form-control" list="asiOnerileri" autocomplete="off" />
+    <datalist id="asiOnerileri">
+        @foreach (var a in AsiKaydiFormVM.OrnekAsilar)
+        {
+            <option value="@a"></option>
+        }
+    </datalist>
+    <span asp-validation-for="AsiAdi" class="text-danger small"></span>
+</div>
+
+<div class="row">
+    <div class="col-md-6 mb-3">
+        <label asp-for="YapildigiTarih" class="form-label"></label>
+        <input type="date" class="form-control" id="YapildigiTarih" name="YapildigiTarih"
+               value="@Model.YapildigiTarih?.ToString("yyyy-MM-dd")"
+               data-val="true" data-val-required="Aşının yapıldığı tarih zorunludur." />
+        <span asp-validation-for="YapildigiTarih" class="text-danger small"></span>
+    </div>
+    <div class="col-md-6 mb-3">
+        <label asp-for="SonrakiDozTarihi" class="form-label"></label>
+        <input type="date" class="form-control" id="SonrakiDozTarihi" name="SonrakiDozTarihi"
+               value="@Model.SonrakiDozTarihi?.ToString("yyyy-MM-dd")" />
+        <div class="form-text">Tekrar dozu yoksa boş bırakın.</div>
+        <span asp-validation-for="SonrakiDozTarihi" class="text-danger small"></span>
+    </div>
+</div>

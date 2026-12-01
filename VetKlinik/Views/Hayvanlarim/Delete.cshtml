@@ -1,0 +1,25 @@
+@model EvcilHayvan
+@{
+    ViewData["Title"] = "Hayvanı Sil";
+}
+
+<div class="row">
+    <div class="col-lg-7">
+        <h1 class="h4 mb-3">Hayvanı Sil</h1>
+        <dl class="row">
+            <dt class="col-sm-4">Adı</dt>
+            <dd class="col-sm-8">@Model.Ad</dd>
+            <dt class="col-sm-4">Tür / Irk</dt>
+            <dd class="col-sm-8">@Model.Tur @(Model.Irk is null ? "" : $"/ {Model.Irk}")</dd>
+            <dt class="col-sm-4">Aşı kaydı</dt>
+            <dd class="col-sm-8">@Model.AsiKayitlari.Count adet</dd>
+        </dl>
+        <div class="alert alert-danger">
+            @Model.Ad ve tüm aşı kayıtları silinecek. Bu işlem geri alınamaz.
+        </div>
+        <form asp-action="Delete" asp-route-id="@Model.Id" method="post">
+            <button type="submit" class="btn btn-danger">Evet, Sil</button>
+            <a asp-action="Detay" asp-route-id="@Model.Id" class="btn btn-outline-secondary">İptal</a>
+        </form>
+    </div>
+</div>

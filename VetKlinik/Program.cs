@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Localization;
 using Microsoft.EntityFrameworkCore;
 using VetKlinik.Data;
 using VetKlinik.Models;
+using VetKlinik.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -44,6 +45,12 @@ builder.Services.AddControllersWithViews(o =>
     m.SetMissingBindRequiredValueAccessor(alan => $"{alan} alanı zorunludur.");
 });
 builder.Services.AddRazorPages(); // Identity'nin Login/Register sayfaları Razor Pages'tir
+
+// ---------------------------------------------------------------
+// Servis katmanı: iş kuralları burada tek yerde yazılır.
+// MVC controller'ları, REST API ve MCP araçları aynı servisleri kullanır.
+// ---------------------------------------------------------------
+builder.Services.AddScoped<EvcilHayvanServisi>();
 
 var app = builder.Build();
 

@@ -1,0 +1,97 @@
+@using VetKlinik.Services
+@model EvcilHayvan
+@{
+    ViewData["Title"] = Model.Ad;
+    var asilar = Model.AsiKayitlari.OrderByDescending(a => a.YapildigiTarih).ToList();
+}
+
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a asp-action="Index">Hayvanlarım</a></li>
+        <li class="breadcrumb-item active">@Model.Ad</li>
+    </ol>
+</nav>
+
+<div class="d-flex justify-content-between align-items-start mb-3">
+    <div>
+        <h1 class="h3 mb-1">@Model.Ad</h1>
+        <div class="text-muted">@(Model.Tur + (Model.Irk is null ? "" : " · " + Model.Irk))</div>
+    </div>
+    <div>
+        <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-outline-secondary btn-sm">Düzenle</a>
+        <a asp-action="Delete" asp-route-id="@Model.Id" class="btn btn-outline-danger btn-sm">Sil</a>
+    </div>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-6 col-md-3">
+        <div class="border rounded p-2"><div class="small text-muted">Doğum Tarihi</div>@(Model.DogumTarihi?.ToString("dd.MM.yyyy") ?? "-")</div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="border rounded p-2"><div class="small text-muted">Yaş</div>@EvcilHayvanServisi.Yas(Model.DogumTarihi)</div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="border rounded p-2"><div class="small text-muted">Kilo</div>@Model.Kilo.ToString("0.##") kg</div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="border rounded p-2"><div class="small text-muted">Aşı Kaydı</div>@asilar.Count adet</div>
+    </div>
+</div>
+
+<div class="d-flex justify-content-between align-items-center mb-2">
+    <h2 class="h5 mb-0">Aşı Geçmişi ve Takvimi</h2>
+    <a asp-controller="AsiKayitlari" asp-action="Create" asp-route-hayvanId="@Model.Id" class="btn btn-primary btn-sm">+ Aşı Ekle</a>
+</div>
+
+@if (asilar.Count == 0)
+{
+    <div class="alert alert-light border">Henüz aşı kaydı yok.</div>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-hover align-middle">
+            <thead class="table-light">
+                <tr>
+                    <th>Aşı</th>
+                    <th>Yapıldığı Tarih</th>
+                    <th>Sonraki Doz</th>
+                    <th>Durum</th>
+                    <th class="text-end" style="width:150px"></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var a in asilar)
+                {
+                    var durum = EvcilHayvanServisi.Durum(a);
+                    <tr>
+                        <td class="fw-semibold">@a.AsiAdi</td>
+                        <td>@a.YapildigiTarih.ToString("dd.MM.yyyy")</td>
+                        <td>@(a.SonrakiDozTarihi?.ToString("dd.MM.yyyy") ?? "-")</td>
+                        <td>
+                            @switch (durum)
+                            {
+                                case EvcilHayvanServisi.AsiDurumu.Gecikti:
+                                    <span class="badge text-bg-danger">Gecikti</span>
+                                    break;
+                                case EvcilHayvanServisi.AsiDurumu.Yaklasiyor:
+                                    <span class="badge text-bg-warning">30 gün içinde</span>
+                                    break;
+                                case EvcilHayvanServisi.AsiDurumu.Planli:
+                                    <span class="badge text-bg-info">Planlı</span>
+                                    break;
+                                default:
+                                    <span class="badge text-bg-success">Tamamlandı</span>
+                                    break;
+                            }
+                        </td>
+                        <td class="text-end">
+                            <a asp-controller="AsiKayitlari" asp-action="Edit" asp-route-id="@a.Id" class="btn btn-sm btn-outline-secondary">Düzenle</a>
+                            <a asp-controller="AsiKayitlari" asp-action="Delete" asp-route-id="@a.Id" class="btn btn-sm btn-outline-danger">Sil</a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

@@ -1,0 +1,43 @@
+@using VetKlinik.Models.ViewModels
+@model EvcilHayvanFormVM
+
+<div asp-validation-summary="ModelOnly" class="alert alert-danger py-2"></div>
+
+<div class="row">
+    <div class="col-md-6 mb-3">
+        <label asp-for="Ad" class="form-label"></label>
+        <input asp-for="Ad" class="form-control" placeholder="Pamuk" />
+        <span asp-validation-for="Ad" class="text-danger small"></span>
+    </div>
+    <div class="col-md-6 mb-3">
+        <label asp-for="Tur" class="form-label"></label>
+        <select asp-for="Tur" class="form-select">
+            <option value="">-- Seçiniz --</option>
+            @foreach (var t in EvcilHayvanFormVM.Turler)
+            {
+                <option value="@t">@t</option>
+            }
+        </select>
+        <span asp-validation-for="Tur" class="text-danger small"></span>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-4 mb-3">
+        <label asp-for="Irk" class="form-label"></label>
+        <input asp-for="Irk" class="form-control" placeholder="Tekir" />
+        <span asp-validation-for="Irk" class="text-danger small"></span>
+    </div>
+    <div class="col-md-4 mb-3">
+        <label asp-for="DogumTarihi" class="form-label"></label>
+        <input type="date" class="form-control" id="DogumTarihi" name="DogumTarihi"
+               value="@Model.DogumTarihi?.ToString("yyyy-MM-dd")" />
+        <span asp-validation-for="DogumTarihi" class="text-danger small"></span>
+    </div>
+    <div class="col-md-4 mb-3">
+        <label asp-for="Kilo" class="form-label"></label>
+        @* type="text": Türkçe ondalık virgül (4,5) yazılabilsin *@
+        <input asp-for="Kilo" class="form-control" type="text" inputmode="decimal" placeholder="4,5" />
+        <span asp-validation-for="Kilo" class="text-danger small"></span>
+    </div>
+</div>
