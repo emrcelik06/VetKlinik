@@ -1,0 +1,46 @@
+@model Randevu
+@{
+    ViewData["Title"] = "Muayene Notu";
+    var ileriTarihli = Model.Baslangic.Date > DateTime.Today;
+}
+
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a asp-action="Index">Hekim Paneli</a></li>
+        <li class="breadcrumb-item active">Muayene Notu</li>
+    </ol>
+</nav>
+
+<div class="row">
+    <div class="col-lg-8">
+        <h1 class="h4 mb-3">Muayene Notu</h1>
+
+        <dl class="row">
+            <dt class="col-sm-3">Hayvan</dt>
+            <dd class="col-sm-9">@Model.EvcilHayvan?.Ad (@(Model.EvcilHayvan?.Tur + (Model.EvcilHayvan?.Irk is null ? "" : ", " + Model.EvcilHayvan.Irk)))</dd>
+            <dt class="col-sm-3">Sahibi</dt>
+            <dd class="col-sm-9">@Model.EvcilHayvan?.Sahip?.AdSoyad</dd>
+            <dt class="col-sm-3">Hizmet</dt>
+            <dd class="col-sm-9">@Model.Hizmet?.Ad</dd>
+            <dt class="col-sm-3">Tarih</dt>
+            <dd class="col-sm-9">@Model.Baslangic.ToString("dd.MM.yyyy dddd HH:mm")</dd>
+            <dt class="col-sm-3">Durum</dt>
+            <dd class="col-sm-9"><partial name="_RandevuDurum" model="Model.Durum" /></dd>
+        </dl>
+
+        @if (ileriTarihli)
+        {
+            <div class="alert alert-info">Bu randevu ileri tarihli. Muayene notu randevu günü veya sonrasında girilebilir.</div>
+        }
+
+        <form asp-action="Muayene" asp-route-id="@Model.Id" method="post">
+            <div class="mb-3">
+                <label for="muayeneNotu" class="form-label">Muayene Notu</label>
+                <textarea id="muayeneNotu" name="muayeneNotu" class="form-control" rows="6" maxlength="2000" required
+                          placeholder="Bulgular, tanı, tedavi, öneriler...">@Model.MuayeneNotu</textarea>
+            </div>
+            <button type="submit" class="btn btn-primary" disabled="@ileriTarihli">Kaydet ve Tamamla</button>
+            <a asp-action="Index" class="btn btn-outline-secondary">Geri</a>
+        </form>
+    </div>
+</div>

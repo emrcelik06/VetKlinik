@@ -51,6 +51,7 @@ builder.Services.AddRazorPages(); // Identity'nin Login/Register sayfaları Razo
 // MVC controller'ları, REST API ve MCP araçları aynı servisleri kullanır.
 // ---------------------------------------------------------------
 builder.Services.AddScoped<EvcilHayvanServisi>();
+builder.Services.AddScoped<RandevuServisi>();
 
 var app = builder.Build();
 

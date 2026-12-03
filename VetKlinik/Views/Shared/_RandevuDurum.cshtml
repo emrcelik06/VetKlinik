@@ -1,0 +1,12 @@
+@model VetKlinik.Models.RandevuDurum
+@{
+    var css = Model switch
+    {
+        RandevuDurum.Bekliyor => "text-bg-warning",
+        RandevuDurum.Onaylandi => "text-bg-primary",
+        RandevuDurum.Tamamlandi => "text-bg-success",
+        RandevuDurum.Reddedildi => "text-bg-danger",
+        _ => "text-bg-secondary"
+    };
+}
+<span class="badge @css">@VetKlinik.Services.RandevuServisi.DurumMetni(Model)</span>

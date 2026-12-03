@@ -1,0 +1,127 @@
+@using VetKlinik.Models.ViewModels
+@model RandevuAlVM
+@{
+    ViewData["Title"] = "Randevu Al";
+    var tarihStr = Model.Tarih?.ToString("yyyy-MM-dd");
+}
+
+<h1 class="h3 mb-3">Randevu Al</h1>
+
+@if (Model.Hayvanlar.Count == 0)
+{
+    <div class="alert alert-warning">
+        Randevu alabilmek için önce bir evcil hayvan kaydetmelisiniz.
+        <a asp-controller="Hayvanlarim" asp-action="Create" class="alert-link">Hayvan ekle</a>
+    </div>
+    return;
+}
+
+@* ---------- 1. adım: seçimler (GET formu) ---------- *@
+<div class="card mb-4">
+    <div class="card-body">
+        <form asp-action="Al" method="get" class="row g-3 align-items-end">
+            <div class="col-md-3">
+                <label class="form-label" for="hayvanId">Evcil Hayvan</label>
+                <select class="form-select" id="hayvanId" name="hayvanId" required>
+                    <option value="">-- Seçiniz --</option>
+                    @foreach (var h in Model.Hayvanlar)
+                    {
+                        <option value="@h.Id" selected="@(h.Id == Model.HayvanId)">@h.Ad (@h.Tur)</option>
+                    }
+                </select>
+            </div>
+            <div class="col-md-4">
+                <label class="form-label" for="hizmetId">Hizmet</label>
+                <select class="form-select" id="hizmetId" name="hizmetId" required>
+                    <option value="">-- Seçiniz --</option>
+                    @foreach (var h in Model.Hizmetler)
+                    {
+                        <option value="@h.Id" selected="@(h.Id == Model.HizmetId)">@h.Ad – @h.SureDakika dk – @h.Ucret.ToString("N2") ₺</option>
+                    }
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label" for="tarih">Tarih</label>
+                <input type="date" class="form-control" id="tarih" name="tarih" value="@tarihStr"
+                       min="@DateTime.Today.ToString("yyyy-MM-dd")" required />
+            </div>
+            <div class="col-md-2 d-grid">
+                <button type="submit" class="btn btn-primary">Uygun Saatler</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+@* ---------- 2. adım: uygun saatler ---------- *@
+@if (Model.SecimTamam && Model.SecilenHizmet is not null)
+{
+    var gunAdi = Model.Tarih!.Value.ToString("dd MMMM yyyy dddd");
+    <h2 class="h5 mb-1">@gunAdi – @Model.SecilenHizmet.Ad</h2>
+    <p class="text-muted small">Hizmet süresi @Model.SecilenHizmet.SureDakika dk. Listelenen saatlerde hekimin müsaitliği ve diğer randevular dikkate alınmıştır.</p>
+
+    @if (Model.Uygunluklar.Count == 0)
+    {
+        <div class="alert alert-warning">Bu hizmeti veren bir hekim bulunamadı.</div>
+    }
+
+    @foreach (var hekim in Model.Uygunluklar)
+    {
+        <div class="card mb-3">
+            <div class="card-body">
+                <h3 class="h6 mb-2">@hekim.AdSoyad <span class="text-muted small">@hekim.Unvan</span></h3>
+                @if (hekim.Saatler.Count == 0)
+                {
+                    <div class="text-muted small">Bu tarihte uygun saat yok.</div>
+                }
+                else
+                {
+                    <div class="d-flex flex-wrap gap-2">
+                        @foreach (var s in hekim.Saatler)
+                        {
+                            <form asp-action="Olustur" method="post"
+                                  onsubmit="return confirm('@hekim.AdSoyad – @s.ToString("HH:mm") için randevu oluşturulsun mu?');">
+                                <input type="hidden" name="hayvanId" value="@Model.HayvanId" />
+                                <input type="hidden" name="hizmetId" value="@Model.HizmetId" />
+                                <input type="hidden" name="veterinerId" value="@hekim.VeterinerId" />
+                                <input type="hidden" name="tarih" value="@tarihStr" />
+                                <input type="hidden" name="saat" value="@s.ToString("HH:mm")" />
+                                <button type="submit" class="btn btn-outline-primary btn-sm">@s.ToString("HH:mm")</button>
+                            </form>
+                        }
+                    </div>
+                }
+            </div>
+        </div>
+    }
+
+    @* ---------- Alternatif: saati elle gir (sistem uygun değilse uyarır) ---------- *@
+    @if (Model.Uygunluklar.Count > 0)
+    {
+        <div class="card border-secondary-subtle">
+            <div class="card-body">
+                <h3 class="h6">Saati kendim girmek istiyorum</h3>
+                <form asp-action="Olustur" method="post" class="row g-2 align-items-end">
+                    <input type="hidden" name="hayvanId" value="@Model.HayvanId" />
+                    <input type="hidden" name="hizmetId" value="@Model.HizmetId" />
+                    <input type="hidden" name="tarih" value="@tarihStr" />
+                    <div class="col-md-5">
+                        <label class="form-label" for="veterinerId">Hekim</label>
+                        <select class="form-select" id="veterinerId" name="veterinerId" required>
+                            @foreach (var hekim in Model.Uygunluklar)
+                            {
+                                <option value="@hekim.VeterinerId">@hekim.AdSoyad</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label" for="saat">Saat</label>
+                        <input type="time" class="form-control" id="saat" name="saat" step="300" required />
+                    </div>
+                    <div class="col-md-4 d-grid">
+                        <button type="submit" class="btn btn-secondary">Randevu Oluştur</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    }
+}

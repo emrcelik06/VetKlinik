@@ -1,0 +1,92 @@
+@model List<Randevu>
+@{
+    ViewData["Title"] = "Hekim Paneli";
+    var hekim = (Veteriner)ViewBag.Hekim;
+    var secili = (RandevuDurum?)ViewBag.Durum;
+    var sekmeler = new (RandevuDurum? durum, string ad)[]
+    {
+        (RandevuDurum.Bekliyor, "Bekleyen"),
+        (RandevuDurum.Onaylandi, "Onaylı"),
+        (RandevuDurum.Tamamlandi, "Tamamlanan"),
+        (RandevuDurum.Reddedildi, "Reddedilen"),
+        (null, "Tümü")
+    };
+}
+
+<h1 class="h3 mb-1">Hekim Paneli</h1>
+<p class="text-muted">@hekim.AdSoyad @hekim.Unvan – sadece size ait randevular listelenir.</p>
+
+<ul class="nav nav-pills mb-3">
+    @foreach (var s in sekmeler)
+    {
+        <li class="nav-item">
+            @if (s.durum is null)
+            {
+                <a class="nav-link @(secili is null ? "active" : "")" asp-action="Index" asp-route-tumu="true">@s.ad</a>
+            }
+            else
+            {
+                <a class="nav-link @(secili == s.durum ? "active" : "")" asp-action="Index" asp-route-durum="@s.durum">@s.ad</a>
+            }
+        </li>
+    }
+</ul>
+
+@if (Model.Count == 0)
+{
+    <div class="alert alert-light border">Bu listede randevu yok.</div>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table align-middle">
+            <thead class="table-light">
+                <tr>
+                    <th>Tarih / Saat</th>
+                    <th>Hayvan</th>
+                    <th>Sahibi</th>
+                    <th>Hizmet</th>
+                    <th>Durum</th>
+                    <th class="text-end" style="min-width:280px"></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var r in Model)
+                {
+                    <tr>
+                        <td>
+                            <div class="fw-semibold">@r.Baslangic.ToString("dd.MM.yyyy ddd")</div>
+                            <div class="small text-muted">@r.Baslangic.ToString("HH:mm")–@r.Bitis.ToString("HH:mm")</div>
+                        </td>
+                        <td>@r.EvcilHayvan?.Ad <span class="small text-muted">(@r.EvcilHayvan?.Tur)</span></td>
+                        <td class="small">@r.EvcilHayvan?.Sahip?.AdSoyad</td>
+                        <td>@r.Hizmet?.Ad</td>
+                        <td><partial name="_RandevuDurum" model="r.Durum" /></td>
+                        <td class="text-end">
+                            @if (r.Durum == RandevuDurum.Bekliyor)
+                            {
+                                <form asp-action="Onayla" asp-route-id="@r.Id" method="post" class="d-inline">
+                                    <button type="submit" class="btn btn-sm btn-success">Onayla</button>
+                                </form>
+                                <form asp-action="Reddet" asp-route-id="@r.Id" method="post" class="d-inline-flex gap-1 ms-1">
+                                    <input type="text" name="neden" class="form-control form-control-sm" placeholder="Ret nedeni" maxlength="250" style="width:130px" />
+                                    <button type="submit" class="btn btn-sm btn-outline-danger">Reddet</button>
+                                </form>
+                            }
+                            else if (r.Durum == RandevuDurum.Onaylandi || r.Durum == RandevuDurum.Tamamlandi)
+                            {
+                                <a asp-action="Muayene" asp-route-id="@r.Id" class="btn btn-sm btn-outline-primary">
+                                    @(r.Durum == RandevuDurum.Tamamlandi ? "Notu Düzenle" : "Muayene Notu Gir")
+                                </a>
+                            }
+                        </td>
+                    </tr>
+                    @if (r.MuayeneNotu is not null)
+                    {
+                        <tr class="table-light"><td colspan="6" class="small"><strong>Muayene notu:</strong> @r.MuayeneNotu</td></tr>
+                    }
+                }
+            </tbody>
+        </table>
+    </div>
+}

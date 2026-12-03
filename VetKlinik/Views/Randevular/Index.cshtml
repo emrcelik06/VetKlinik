@@ -1,0 +1,67 @@
+@model List<Randevu>
+@{
+    ViewData["Title"] = "Randevularım";
+    var simdi = DateTime.Now;
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 mb-0">Randevularım</h1>
+    <a asp-action="Al" class="btn btn-primary">+ Randevu Al</a>
+</div>
+
+@if (Model.Count == 0)
+{
+    <div class="alert alert-info">Henüz randevunuz yok.</div>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table align-middle">
+            <thead class="table-light">
+                <tr>
+                    <th>Tarih / Saat</th>
+                    <th>Hayvan</th>
+                    <th>Hizmet</th>
+                    <th>Hekim</th>
+                    <th class="text-end">Ücret</th>
+                    <th>Durum</th>
+                    <th class="text-end"></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var r in Model)
+                {
+                    var iptalEdilebilir = (r.Durum == RandevuDurum.Bekliyor || r.Durum == RandevuDurum.Onaylandi) && r.Baslangic > simdi;
+                    <tr>
+                        <td>
+                            <div class="fw-semibold">@r.Baslangic.ToString("dd.MM.yyyy ddd")</div>
+                            <div class="small text-muted">@r.Baslangic.ToString("HH:mm")–@r.Bitis.ToString("HH:mm") (@r.SureDakika dk)</div>
+                        </td>
+                        <td>@r.EvcilHayvan?.Ad</td>
+                        <td>@r.Hizmet?.Ad</td>
+                        <td>@r.Veteriner?.AdSoyad</td>
+                        <td class="text-end">@r.Ucret.ToString("N2") ₺</td>
+                        <td><partial name="_RandevuDurum" model="r.Durum" /></td>
+                        <td class="text-end">
+                            @if (iptalEdilebilir)
+                            {
+                                <form asp-action="Iptal" asp-route-id="@r.Id" method="post" class="d-inline"
+                                      onsubmit="return confirm('Bu randevuyu iptal etmek istediğinize emin misiniz?');">
+                                    <button type="submit" class="btn btn-sm btn-outline-danger">İptal Et</button>
+                                </form>
+                            }
+                        </td>
+                    </tr>
+                    @if (r.Durum == RandevuDurum.Reddedildi && r.RedNedeni is not null)
+                    {
+                        <tr class="table-light"><td colspan="7" class="small text-danger">Ret nedeni: @r.RedNedeni</td></tr>
+                    }
+                    @if (r.MuayeneNotu is not null)
+                    {
+                        <tr class="table-light"><td colspan="7" class="small"><strong>Muayene notu:</strong> @r.MuayeneNotu</td></tr>
+                    }
+                }
+            </tbody>
+        </table>
+    </div>
+}

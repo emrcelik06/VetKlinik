@@ -1,0 +1,80 @@
+@model List<Randevu>
+@{
+    ViewData["Title"] = "Randevular";
+    var secili = (RandevuDurum?)ViewBag.Durum;
+    var filtreler = new (RandevuDurum? durum, string ad)[]
+    {
+        (null, "Tümü"),
+        (RandevuDurum.Bekliyor, "Bekleyen"),
+        (RandevuDurum.Onaylandi, "Onaylı"),
+        (RandevuDurum.Tamamlandi, "Tamamlanan"),
+        (RandevuDurum.Reddedildi, "Reddedilen"),
+        (RandevuDurum.IptalEdildi, "İptal")
+    };
+}
+
+<h1 class="h3 mb-3">Admin Paneli</h1>
+<partial name="_AdminMenu" />
+
+<ul class="nav nav-pills mb-3">
+    @foreach (var f in filtreler)
+    {
+        <li class="nav-item">
+            <a class="nav-link @(secili == f.durum ? "active" : "")" asp-action="Index" asp-route-durum="@f.durum">@f.ad</a>
+        </li>
+    }
+</ul>
+
+@if (Model.Count == 0)
+{
+    <div class="alert alert-light border">Bu listede randevu yok.</div>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table align-middle">
+            <thead class="table-light">
+                <tr>
+                    <th>Tarih / Saat</th>
+                    <th>Hayvan / Sahibi</th>
+                    <th>Hizmet</th>
+                    <th>Hekim</th>
+                    <th class="text-end">Ücret</th>
+                    <th>Durum</th>
+                    <th class="text-end" style="min-width:280px"></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var r in Model)
+                {
+                    <tr>
+                        <td>
+                            <div class="fw-semibold">@r.Baslangic.ToString("dd.MM.yyyy ddd")</div>
+                            <div class="small text-muted">@r.Baslangic.ToString("HH:mm")–@r.Bitis.ToString("HH:mm")</div>
+                        </td>
+                        <td>
+                            @r.EvcilHayvan?.Ad
+                            <div class="small text-muted">@r.EvcilHayvan?.Sahip?.AdSoyad</div>
+                        </td>
+                        <td>@r.Hizmet?.Ad</td>
+                        <td>@r.Veteriner?.AdSoyad</td>
+                        <td class="text-end">@r.Ucret.ToString("N2") ₺</td>
+                        <td><partial name="_RandevuDurum" model="r.Durum" /></td>
+                        <td class="text-end">
+                            @if (r.Durum == RandevuDurum.Bekliyor)
+                            {
+                                <form asp-action="Onayla" asp-route-id="@r.Id" asp-route-durum="@secili" method="post" class="d-inline">
+                                    <button type="submit" class="btn btn-sm btn-success">Onayla</button>
+                                </form>
+                                <form asp-action="Reddet" asp-route-id="@r.Id" asp-route-durum="@secili" method="post" class="d-inline-flex gap-1 ms-1">
+                                    <input type="text" name="neden" class="form-control form-control-sm" placeholder="Ret nedeni" maxlength="250" style="width:130px" />
+                                    <button type="submit" class="btn btn-sm btn-outline-danger">Reddet</button>
+                                </form>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

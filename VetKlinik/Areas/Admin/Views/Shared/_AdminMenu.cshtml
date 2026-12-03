@@ -12,5 +12,7 @@
     <li class="nav-item">
         <a class="nav-link @(aktif == "Veterinerler" ? "active" : "")" asp-area="Admin" asp-controller="Veterinerler" asp-action="Index">Veterinerler</a>
     </li>
-    @* Evcil Hayvan, Aşı, Randevu sekmeleri sonraki günlerde eklenecek *@
+    <li class="nav-item">
+        <a class="nav-link @(aktif == "Randevular" ? "active" : "")" asp-area="Admin" asp-controller="Randevular" asp-action="Index">Randevular</a>
+    </li>
 </ul>
