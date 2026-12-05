@@ -1,4 +1,6 @@
 using System.Globalization;
+using System.Text.Encodings.Web;
+using System.Text.Unicode;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Localization;
 using Microsoft.EntityFrameworkCore;
@@ -43,8 +45,27 @@ builder.Services.AddControllersWithViews(o =>
     m.SetAttemptedValueIsInvalidAccessor((deger, alan) => $"'{deger}', {alan} için geçerli bir değer değil.");
     m.SetValueMustNotBeNullAccessor(alan => $"{alan} alanı zorunludur.");
     m.SetMissingBindRequiredValueAccessor(alan => $"{alan} alanı zorunludur.");
-});
+})
+// API cevaplarında Türkçe karakterler (ı, ş, ğ...) kaçış kodu olmadan okunur görünsün
+.AddJsonOptions(o => o.JsonSerializerOptions.Encoder = JavaScriptEncoder.Create(UnicodeRanges.All));
 builder.Services.AddRazorPages(); // Identity'nin Login/Register sayfaları Razor Pages'tir
+
+// API isteklerinde giriş yapılmamışsa login sayfasına yönlendirmek yerine 401/403 dönülsün
+builder.Services.ConfigureApplicationCookie(o =>
+{
+    o.Events.OnRedirectToLogin = ctx =>
+    {
+        if (ctx.Request.Path.StartsWithSegments("/api")) ctx.Response.StatusCode = 401;   // Unauthorized
+        else ctx.Response.Redirect(ctx.RedirectUri);
+        return Task.CompletedTask;
+    };
+    o.Events.OnRedirectToAccessDenied = ctx =>
+    {
+        if (ctx.Request.Path.StartsWithSegments("/api")) ctx.Response.StatusCode = 403;   // Forbidden
+        else ctx.Response.Redirect(ctx.RedirectUri);
+        return Task.CompletedTask;
+    };
+});
 
 // ---------------------------------------------------------------
 // Servis katmanı: iş kuralları burada tek yerde yazılır.
