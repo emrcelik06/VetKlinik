@@ -14,6 +14,10 @@ public class ApplicationUser : IdentityUser
     [Required, StringLength(100)]
     public string AdSoyad { get; set; } = "";
 
+    // Yapay zekâ asistanının (MCP istemcisi) bu kullanıcı adına bağlanması için kişisel anahtar
+    [StringLength(64)]
+    public string? McpAnahtari { get; set; }
+
     public ICollection<EvcilHayvan> EvcilHayvanlar { get; set; } = new List<EvcilHayvan>();
 }
 

@@ -37,6 +37,9 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser>
             .OnDelete(DeleteBehavior.SetNull);
         b.Entity<Veteriner>().HasIndex(v => v.KullaniciId).IsUnique();
 
+        // --- MCP anahtarı benzersiz olsun ---
+        b.Entity<ApplicationUser>().HasIndex(u => u.McpAnahtari).IsUnique();
+
         // --- Evcil hayvan ↔ sahip ---
         b.Entity<EvcilHayvan>()
             .HasOne(e => e.Sahip).WithMany(u => u.EvcilHayvanlar)

@@ -1,0 +1,54 @@
+@{
+    ViewData["Title"] = "Yapay Zekâ Bağlantısı";
+    var anahtar = ViewBag.Anahtar as string;
+    var adres = ViewBag.McpAdresi as string;
+}
+
+<h1 class="h3 mb-2">Yapay Zekâ Bağlantısı (MCP)</h1>
+<p class="text-muted">
+    Bir yapay zekâ asistanını (Claude Desktop, VS Code, MCP Inspector) hesabınıza bağlayarak
+    "Pamuk'un bir sonraki aşısı ne zaman?" gibi soruları doğrudan sorabilirsiniz.
+    Asistan yalnızca <strong>sizin</strong> hayvanlarınızın ve randevularınızın bilgisine erişir.
+</p>
+
+<div class="card mb-3">
+    <div class="card-body">
+        <h2 class="h6">Bağlantı bilgileri</h2>
+        <dl class="row mb-0">
+            <dt class="col-sm-3">MCP adresi</dt>
+            <dd class="col-sm-9"><code>@adres</code></dd>
+            <dt class="col-sm-3">Kişisel anahtar</dt>
+            <dd class="col-sm-9">
+                @if (anahtar is null)
+                {
+                    <span class="text-muted">Henüz oluşturulmadı.</span>
+                }
+                else
+                {
+                    <code class="user-select-all">@anahtar</code>
+                    <div class="form-text">Bu anahtarı kimseyle paylaşmayın. İstemcide <code>Authorization: Bearer &lt;anahtar&gt;</code> başlığı olarak kullanılır.</div>
+                }
+            </dd>
+        </dl>
+    </div>
+</div>
+
+<div class="d-flex gap-2 mb-4">
+    <form asp-action="Olustur" method="post">
+        <button type="submit" class="btn btn-primary">@(anahtar is null ? "Anahtar Oluştur" : "Yeni Anahtar Oluştur")</button>
+    </form>
+    @if (anahtar is not null)
+    {
+        <form asp-action="Sil" method="post" onsubmit="return confirm('Anahtar iptal edilsin mi? Bağlı asistanlar erişimi kaybeder.');">
+            <button type="submit" class="btn btn-outline-danger">Anahtarı İptal Et</button>
+        </form>
+    }
+</div>
+
+<h2 class="h6">Kullanılabilir araçlar</h2>
+<ul class="small">
+    <li><code>hizmetleri_listele</code> – klinik hizmetlerini listeler</li>
+    <li><code>uygun_saatler(hizmetId, tarih)</code> – o gün boş olan hekim ve saatler</li>
+    <li><code>asi_takvimi(hayvanAdi)</code> – hayvanınızın geçmiş ve yaklaşan aşıları</li>
+    <li><code>randevu_olustur(hayvanAdi, hizmetId, veterinerId, tarih, saat)</code> – "Bekliyor" durumunda randevu oluşturur</li>
+</ul>

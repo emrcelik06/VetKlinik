@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Localization;
 using Microsoft.EntityFrameworkCore;
 using VetKlinik.Data;
+using VetKlinik.Mcp;
 using VetKlinik.Models;
 using VetKlinik.Services;
 
@@ -74,6 +75,16 @@ builder.Services.ConfigureApplicationCookie(o =>
 builder.Services.AddScoped<EvcilHayvanServisi>();
 builder.Services.AddScoped<RandevuServisi>();
 
+// ---------------------------------------------------------------
+// MCP sunucusu: yapay zekâ asistanları /mcp adresinden araçlarımızı çağırabilir
+//   Stateless = true → her istek bağımsızdır, giriş yapan kullanıcı her istekte anahtardan bulunur
+// ---------------------------------------------------------------
+builder.Services.AddHttpContextAccessor();
+builder.Services
+    .AddMcpServer()
+    .WithHttpTransport(o => o.Stateless = true)
+    .WithTools<VetKlinikMcpAraclari>();
+
 var app = builder.Build();
 
 if (!app.Environment.IsDevelopment())
@@ -99,6 +110,7 @@ app.UseRouting();
 
 app.UseAuthentication(); // önce "kimsin?"
 app.UseAuthorization();  // sonra "buna yetkin var mı?"
+app.UseMiddleware<McpAnahtarMiddleware>(); // /mcp istekleri için kişisel anahtar kontrolü
 
 app.MapStaticAssets();
 
@@ -113,6 +125,9 @@ app.MapControllerRoute(
     .WithStaticAssets();
 
 app.MapRazorPages().WithStaticAssets();
+
+// MCP ucu: /mcp adresindeki istekler VetKlinikMcpAraclari'ndaki araçlara gider
+app.MapMcp("/mcp");
 
 // Roller ve admin hesabı yoksa oluştur
 await DbSeeder.SeedAsync(app.Services);

@@ -10,6 +10,7 @@
 
   <ItemGroup>
     <!-- PostgreSQL için EF Core sağlayıcısı -->
+    <PackageReference Include="ModelContextProtocol.AspNetCore" Version="2.4.1" />
     <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="10.0.*" />
     <!-- Identity'nin EF Core ile tablolarını oluşturması -->
     <PackageReference Include="Microsoft.AspNetCore.Identity.EntityFrameworkCore" Version="10.0.*" />
