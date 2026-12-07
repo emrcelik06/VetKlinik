@@ -1,4 +1,4 @@
-using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Mvc;
 using System.Diagnostics;
 using VetKlinik.Models;
 
@@ -13,6 +13,13 @@ namespace VetKlinik.Controllers
 
         public IActionResult Privacy()
         {
+            return View();
+        }
+
+        // Hata kodlu sayfalar buraya yönlendirilir: /Home/Durum/404
+        public IActionResult Durum(int id)
+        {
+            ViewBag.Kod = id;
             return View();
         }
 

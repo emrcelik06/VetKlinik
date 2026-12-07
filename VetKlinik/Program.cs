@@ -97,6 +97,12 @@ if (!app.Environment.IsDevelopment())
 // Kültür: uygulama her bilgisayarda Türkçe çalışsın
 // (ondalık ayırıcı virgül: 750,50 ; tarih: 29.11.2026)
 // ---------------------------------------------------------------
+// Hata kodlu sayfalar (404, 403...) için sitenin kendi Türkçe sayfası gösterilsin.
+// API ve MCP istekleri hariç: onlar JSON/düz metin cevabını olduğu gibi döner.
+app.UseWhen(
+    ctx => !ctx.Request.Path.StartsWithSegments("/api") && !ctx.Request.Path.StartsWithSegments("/mcp"),
+    dal => dal.UseStatusCodePagesWithReExecute("/Home/Durum/{0}"));
+
 var tr = new CultureInfo("tr-TR");
 app.UseRequestLocalization(new RequestLocalizationOptions
 {
@@ -105,7 +111,9 @@ app.UseRequestLocalization(new RequestLocalizationOptions
     SupportedUICultures = new[] { tr }
 });
 
-app.UseHttpsRedirection();
+// http → https yönlendirmesi. /mcp hariç: yerel MCP istemcileri (Node.js tabanlı Inspector)
+// geliştirme sertifikasına güvenmediği için testte http://localhost:5102/mcp kullanılır.
+app.UseWhen(ctx => !ctx.Request.Path.StartsWithSegments("/mcp"), dal => dal.UseHttpsRedirection());
 app.UseRouting();
 
 app.UseAuthentication(); // önce "kimsin?"
