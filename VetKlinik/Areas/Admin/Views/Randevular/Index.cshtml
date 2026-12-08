@@ -71,6 +71,10 @@ else
                                     <button type="submit" class="btn btn-sm btn-outline-danger">Reddet</button>
                                 </form>
                             }
+                            @if (r.Durum is RandevuDurum.Reddedildi or RandevuDurum.IptalEdildi)
+                            {
+                                <a asp-action="Delete" asp-route-id="@r.Id" class="btn btn-sm btn-outline-danger">Sil</a>
+                            }
                         </td>
                     </tr>
                 }

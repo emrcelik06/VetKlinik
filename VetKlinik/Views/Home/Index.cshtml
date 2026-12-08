@@ -1,8 +1,118 @@
-﻿@{
-    ViewData["Title"] = "Home Page";
+﻿@using System.Globalization
+@{
+    ViewData["Title"] = "Ana Sayfa";
+    var hizmetler = (List<Hizmet>)ViewBag.Hizmetler;
+    var hekimler = (List<Veteriner>)ViewBag.Hekimler;
+    var saatler = (List<CalismaSaati>)ViewBag.Saatler;
+    var tr = CultureInfo.GetCultureInfo("tr-TR");
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
+<!-- Tanıtım -->
+<div class="p-4 p-md-5 mb-4 bg-white border rounded-3">
+    <div class="row align-items-center g-4">
+        <div class="col-md-7">
+            <h1 class="display-6 fw-semibold">VetKlinik Veteriner Kliniği</h1>
+            <p class="lead">
+                Evcil dostlarınızın muayene, aşı ve bakım randevularını online alın;
+                aşı takvimini ve muayene geçmişini tek yerden takip edin.
+            </p>
+
+            @if (!User.Identity!.IsAuthenticated)
+            {
+                <a asp-area="Identity" asp-page="/Account/Register" class="btn btn-primary">Üye Ol</a>
+                <a asp-area="Identity" asp-page="/Account/Login" class="btn btn-outline-secondary ms-1">Giriş Yap</a>
+            }
+            else if (User.IsInRole("Uye"))
+            {
+                <a asp-controller="Randevular" asp-action="Al" class="btn btn-primary">Randevu Al</a>
+                <a asp-controller="Hayvanlarim" asp-action="Index" class="btn btn-outline-secondary ms-1">Hayvanlarım</a>
+            }
+            else if (User.IsInRole("Veteriner"))
+            {
+                <a asp-controller="VeterinerPanel" asp-action="Index" class="btn btn-success">Hekim Paneli</a>
+            }
+            else if (User.IsInRole("Admin"))
+            {
+                <a asp-area="Admin" asp-controller="Home" asp-action="Index" class="btn btn-danger">Admin Paneli</a>
+            }
+        </div>
+        <div class="col-md-5 text-center">
+            <img src="~/img/klinik.svg" alt="Köpek ve kedi illüstrasyonu" class="img-fluid" style="max-height:280px" />
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <!-- Hizmetler -->
+    <div class="col-lg-7">
+        <h2 class="h5 mb-3">Hizmetlerimiz</h2>
+        <table class="table bg-white border align-middle">
+            <thead class="table-light">
+                <tr>
+                    <th>Hizmet</th>
+                    <th>Süre</th>
+                    <th class="text-end">Ücret</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var h in hizmetler)
+                {
+                    <tr>
+                        <td>
+                            @h.Ad
+                            @if (!string.IsNullOrWhiteSpace(h.Aciklama))
+                            {
+                                <div class="small text-muted">@h.Aciklama</div>
+                            }
+                        </td>
+                        <td>@h.SureDakika dk</td>
+                        <td class="text-end">@h.Ucret.ToString("N2") ₺</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Çalışma saatleri -->
+    <div class="col-lg-5">
+        <h2 class="h5 mb-3">Çalışma Saatleri</h2>
+        <table class="table table-sm bg-white border">
+            <tbody>
+                @foreach (var s in saatler)
+                {
+                    <tr>
+                        <td class="fw-semibold">@tr.DateTimeFormat.GetDayName(s.Gun)</td>
+                        <td class="text-end">
+                            @if (s.KapaliMi)
+                            {
+                                <span class="text-danger">Kapalı</span>
+                            }
+                            else
+                            {
+                                @(s.Acilis.ToString("HH:mm") + " – " + s.Kapanis.ToString("HH:mm"))
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Hekimler -->
+<h2 class="h5 mt-2 mb-3">Hekimlerimiz</h2>
+<div class="row g-3 mb-4">
+    @foreach (var v in hekimler)
+    {
+        <div class="col-md-6 col-lg-4">
+            <div class="card h-100">
+                <div class="card-body">
+                    <h3 class="h6 card-title mb-1">@v.Unvan @v.AdSoyad</h3>
+                    <div class="small text-muted">
+                        @string.Join(", ", v.Uzmanliklar.Select(u => u.Ad))
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
 </div>

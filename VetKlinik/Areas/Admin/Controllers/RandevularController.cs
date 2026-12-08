@@ -7,7 +7,7 @@ using VetKlinik.Services;
 
 namespace VetKlinik.Areas.Admin.Controllers;
 
-// Admin: tüm randevular, durum filtresi, onay/ret
+// Admin: tüm randevular, durum filtresi, onay/ret, silme
 [Area("Admin")]
 [Authorize(Roles = DbSeeder.RolAdmin)]
 public class RandevularController : Controller
@@ -46,5 +46,24 @@ public class RandevularController : Controller
         var sonuc = await _randevu.Reddet(id, KullaniciId, admin: true, neden);
         TempData[sonuc.Basarili ? "Basari" : "Hata"] = sonuc.Mesaj;
         return RedirectToAction(nameof(Index), new { durum });
+    }
+
+    // ---------------- DELETE ----------------
+    // GET /Admin/Randevular/Delete/5  → onay sayfası
+    public async Task<IActionResult> Delete(int id)
+    {
+        var randevu = await _randevu.HekimIcinGetir(id, KullaniciId, admin: true);
+        return randevu is null ? NotFound() : View(randevu);
+    }
+
+    // POST /Admin/Randevular/Delete/5
+    [HttpPost, ActionName("Delete")]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> DeleteConfirmed(int id)
+    {
+        // Silme kuralı servis katmanında (sadece reddedilen / iptal edilen silinir)
+        var sonuc = await _randevu.Sil(id);
+        TempData[sonuc.Basarili ? "Basari" : "Hata"] = sonuc.Mesaj;
+        return RedirectToAction(nameof(Index));
     }
 }

@@ -45,6 +45,10 @@ public class RandevuServisi
             .OrderBy(v => v.AdSoyad)
             .ToListAsync();
 
+        // Klinik o gün kapalıysa kimseye saat önerme
+        var klinik = await _db.CalismaSaatleri.AsNoTracking().FirstOrDefaultAsync(c => c.Gun == gun);
+        var klinikAcik = klinik is not null && !klinik.KapaliMi;
+
         var dolu = await DoluAraliklar(hekimler.Select(h => h.Id).ToList(), tarih);
         var simdi = DateTime.Now;
         var sonuc = new List<HekimUygunluk>();
@@ -59,6 +63,9 @@ public class RandevuServisi
                 {
                     var bas = tarih.ToDateTime(TimeOnly.FromTimeSpan(t));
                     var bit = bas + sure;
+                    if (!klinikAcik) continue;                                          // klinik kapalı
+                    if (TimeOnly.FromTimeSpan(t) < klinik!.Acilis ||
+                        TimeOnly.FromTimeSpan(t + sure) > klinik.Kapanis) continue;     // klinik saatleri dışı
                     if (bas <= simdi) continue;                                         // geçmiş saat
                     if (dolu.Any(d => d.VeterinerId == hekim.Id && Cakisir(bas, bit, d.Baslangic, d.Bitis))) continue;
                     saatler.Add(TimeOnly.FromTimeSpan(t));
@@ -107,6 +114,9 @@ public class RandevuServisi
         var klinik = await _db.CalismaSaatleri.AsNoTracking().FirstOrDefaultAsync(c => c.Gun == gun);
         if (klinik is null || klinik.KapaliMi)
             return new(false, $"Klinik {gunAdi} günleri kapalıdır.");
+        if (bitis.Date != baslangic.Date ||
+            TimeOnly.FromDateTime(baslangic) < klinik.Acilis || TimeOnly.FromDateTime(bitis) > klinik.Kapanis)
+            return new(false, $"Klinik {gunAdi} günü {klinik.Acilis:HH\\:mm}–{klinik.Kapanis:HH\\:mm} arası açıktır.");
 
         // 4) Hekimin müsaitliği: [başlangıç, başlangıç + hizmet süresi] tamamen bir müsaitlik aralığına sığmalı
         var bas = TimeOnly.FromDateTime(baslangic);
@@ -247,6 +257,21 @@ public class RandevuServisi
         r.MuayeneNotu = muayeneNotu.Trim();
         await _db.SaveChangesAsync();
         return new(true, $"{r.EvcilHayvan?.Ad} randevusu tamamlandı, muayene notu kaydedildi.", r);
+    }
+
+    // Admin: kaydı tamamen sil.
+    // İş kuralı: sadece reddedilmiş / iptal edilmiş randevular silinebilir;
+    // bekleyen, onaylı ve tamamlanmış randevular kayıt ve ciro raporu için saklanır.
+    public async Task<IslemSonucu> Sil(int id)
+    {
+        var r = await _db.Randevular.Include(x => x.EvcilHayvan).FirstOrDefaultAsync(x => x.Id == id);
+        if (r is null) return new(false, "Randevu bulunamadı.");
+        if (r.Durum is not (RandevuDurum.Reddedildi or RandevuDurum.IptalEdildi))
+            return new(false, "Sadece reddedilmiş veya iptal edilmiş randevular silinebilir.");
+
+        _db.Randevular.Remove(r);
+        await _db.SaveChangesAsync();
+        return new(true, $"{r.EvcilHayvan?.Ad} – {r.Baslangic:dd.MM.yyyy HH\\:mm} randevusu silindi.");
     }
 
     public async Task<IslemSonucu> IptalEt(int id, string sahipId)
