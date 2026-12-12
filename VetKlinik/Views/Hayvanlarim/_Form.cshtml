@@ -41,3 +41,19 @@
         <span asp-validation-for="Kilo" class="text-danger small"></span>
     </div>
 </div>
+
+<div class="row">
+    <div class="col-md-8 mb-3">
+        <label asp-for="Fotograf" class="form-label">Fotoğraf <span class="text-muted small">(isteğe bağlı, JPG/PNG/WEBP, en fazla 2 MB)</span></label>
+        <input asp-for="Fotograf" type="file" class="form-control" accept=".jpg,.jpeg,.png,.webp" />
+        <span asp-validation-for="Fotograf" class="text-danger small"></span>
+        <input type="hidden" asp-for="MevcutFotograf" />
+    </div>
+    @if (Model.MevcutFotograf is not null)
+    {
+        <div class="col-md-4 mb-3">
+            <div class="small text-muted mb-1">Mevcut fotoğraf (yeni seçerseniz değişir)</div>
+            <img src="@Model.MevcutFotograf" alt="@Model.Ad" class="img-thumbnail" style="max-height:120px" />
+        </div>
+    }
+</div>

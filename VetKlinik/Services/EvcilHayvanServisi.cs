@@ -16,8 +16,13 @@ namespace VetKlinik.Services;
 public class EvcilHayvanServisi
 {
     private readonly ApplicationDbContext _db;
+    private readonly IWebHostEnvironment _env;   // wwwroot klasörünün yolunu verir
 
-    public EvcilHayvanServisi(ApplicationDbContext db) => _db = db;
+    public EvcilHayvanServisi(ApplicationDbContext db, IWebHostEnvironment env)
+    {
+        _db = db;
+        _env = env;
+    }
 
     // ======================= Evcil Hayvan =======================
 
@@ -47,6 +52,8 @@ public class EvcilHayvanServisi
     {
         var hayvan = new EvcilHayvan { SahipId = sahipId };
         Aktar(vm, hayvan);
+        if (vm.Fotograf is not null)
+            hayvan.FotografYolu = await FotografKaydet(vm.Fotograf);
         _db.EvcilHayvanlar.Add(hayvan);
         await _db.SaveChangesAsync();
         return hayvan;
@@ -58,6 +65,11 @@ public class EvcilHayvanServisi
         if (hayvan is null) return false;
 
         Aktar(vm, hayvan);
+        if (vm.Fotograf is not null)
+        {
+            FotografSil(hayvan.FotografYolu);                       // eski fotoğraf diskten silinir
+            hayvan.FotografYolu = await FotografKaydet(vm.Fotograf);
+        }
         await _db.SaveChangesAsync();
         return true;
     }
@@ -73,6 +85,7 @@ public class EvcilHayvanServisi
 
         _db.EvcilHayvanlar.Remove(hayvan);   // aşı kayıtları da silinir (cascade)
         await _db.SaveChangesAsync();
+        FotografSil(hayvan.FotografYolu);
         return null;
     }
 
@@ -83,7 +96,8 @@ public class EvcilHayvanServisi
         Tur = h.Tur,
         Irk = h.Irk,
         DogumTarihi = h.DogumTarihi,
-        Kilo = h.Kilo
+        Kilo = h.Kilo,
+        MevcutFotograf = h.FotografYolu
     };
 
     private static void Aktar(EvcilHayvanFormVM vm, EvcilHayvan h)
@@ -93,6 +107,31 @@ public class EvcilHayvanServisi
         h.Irk = string.IsNullOrWhiteSpace(vm.Irk) ? null : vm.Irk.Trim();
         h.DogumTarihi = vm.DogumTarihi;
         h.Kilo = vm.Kilo ?? 0;
+    }
+
+    // ======================= Fotoğraf =======================
+
+    // Dosyayı wwwroot/uploads/hayvanlar klasörüne benzersiz bir adla kaydeder,
+    // veritabanına yazılacak adresi döner. Örn: /uploads/hayvanlar/3f2a...e1.jpg
+    private async Task<string> FotografKaydet(IFormFile dosya)
+    {
+        var klasor = Path.Combine(_env.WebRootPath, "uploads", "hayvanlar");
+        Directory.CreateDirectory(klasor);   // yoksa oluşturur
+
+        // Kullanıcının dosya adını kullanmıyoruz: çakışma ve zararlı ad riskine karşı GUID
+        var dosyaAdi = Guid.NewGuid().ToString("N") + Path.GetExtension(dosya.FileName).ToLowerInvariant();
+
+        using var akis = new FileStream(Path.Combine(klasor, dosyaAdi), FileMode.Create);
+        await dosya.CopyToAsync(akis);
+
+        return "/uploads/hayvanlar/" + dosyaAdi;
+    }
+
+    private void FotografSil(string? yol)
+    {
+        if (string.IsNullOrEmpty(yol)) return;
+        var tamYol = Path.Combine(_env.WebRootPath, yol.TrimStart('/').Replace('/', Path.DirectorySeparatorChar));
+        if (File.Exists(tamYol)) File.Delete(tamYol);
     }
 
     // ======================= Aşı Kayıtları =======================

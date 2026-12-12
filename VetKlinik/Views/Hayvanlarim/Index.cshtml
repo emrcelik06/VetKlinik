@@ -29,6 +29,10 @@ else
 
             <div class="col-sm-6 col-lg-4">
                 <div class="card h-100 shadow-sm">
+                    @if (h.FotografYolu is not null)
+                    {
+                        <img src="@h.FotografYolu" alt="@h.Ad" class="card-img-top" style="height:160px;object-fit:cover" />
+                    }
                     <div class="card-body">
                         <h2 class="h5 card-title mb-1">@h.Ad</h2>
                         <div class="text-muted small mb-2">

@@ -114,6 +114,9 @@ app.UseRequestLocalization(new RequestLocalizationOptions
 // http → https yönlendirmesi. /mcp hariç: yerel MCP istemcileri (Node.js tabanlı Inspector)
 // geliştirme sertifikasına güvenmediği için testte http://localhost:5102/mcp kullanılır.
 app.UseWhen(ctx => !ctx.Request.Path.StartsWithSegments("/mcp"), dal => dal.UseHttpsRedirection());
+// Çalışma anında yüklenen dosyalar (hayvan fotoğrafları, wwwroot/uploads) için.
+// MapStaticAssets sadece derleme anında var olan dosyaları sunar.
+app.UseStaticFiles();
 app.UseRouting();
 
 app.UseAuthentication(); // önce "kimsin?"

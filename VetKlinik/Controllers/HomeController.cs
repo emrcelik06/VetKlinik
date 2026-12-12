@@ -28,11 +28,6 @@ namespace VetKlinik.Controllers
             return View();
         }
 
-        public IActionResult Privacy()
-        {
-            return View();
-        }
-
         // Hata kodlu sayfalar buraya yönlendirilir: /Home/Durum/404
         public IActionResult Durum(int id)
         {

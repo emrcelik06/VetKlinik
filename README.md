@@ -26,16 +26,17 @@ Uygulama ayrıca bir **MCP (Model Context Protocol) sunucusu** içerir. Böylece
 
 | Rol | Yapabildikleri |
 |---|---|
-| **Admin** | Admin paneli; hizmet ve veteriner CRUD; tüm randevuları görme, onaylama/reddetme; ciro raporu |
+| **Admin** | Admin paneli; hizmet ve veteriner CRUD; klinik çalışma saatlerini düzenleme; tüm randevuları görme, onaylama/reddetme, reddedilen/iptal edilenleri silme; ciro raporu |
 | **Veteriner** | Hekim paneli; **sadece kendi** randevularını onaylama/reddetme; muayene notu girme |
 | **Üye** (hayvan sahibi) | Üye olma; evcil hayvan ve aşı kaydı CRUD; randevu alma/iptal; MCP anahtarı oluşturma |
 
 Admin hesabı: `Y255012160@sakarya.edu.tr` / `sau` (uygulama ilk açılışta otomatik oluşturur).
 
 ### Temel özellikler
-- **Klinik:** Hizmetler (süre ve ücretleriyle), haftalık çalışma saatleri (Pazar kapalı).
+- **Ana sayfa:** Hizmetler, ücretler, çalışma saatleri ve hekimler veritabanından listelenir; butonlar giriş yapan kişinin rolüne göre değişir.
+- **Klinik:** Hizmetler (süre ve ücretleriyle), haftalık çalışma saatleri. Çalışma saatleri admin panelinden düzenlenir; randevular yalnızca kliniğin açık olduğu gün ve saatlere alınabilir.
 - **Veteriner yönetimi:** Uzmanlık alanları, verebildiği hizmetler, haftalık müsaitlik saatleri (klinik saatleri dışına çıkamaz), isteğe bağlı giriş hesabı.
-- **Evcil hayvan ve aşı:** Bir üye birden fazla hayvan kaydedebilir; tür, ırk, doğum tarihi, kilo; aşı adı, yapıldığı tarih, sonraki doz. Aşılar "Planlı / 30 gün içinde / Gecikti / Tamamlandı" olarak işaretlenir.
+- **Evcil hayvan ve aşı:** Bir üye birden fazla hayvan kaydedebilir; tür, ırk, doğum tarihi, kilo ve isteğe bağlı fotoğraf (JPG/PNG/WEBP, en fazla 2 MB); aşı adı, yapıldığı tarih, sonraki doz. Aşılar "Planlı / 30 gün içinde / Gecikti / Tamamlandı" olarak işaretlenir.
 - **Randevu:**
   - Hayvan + hizmet + tarih seçilince, hekimin müsaitliği ve mevcut randevular dikkate alınarak **boş saatler** listelenir.
   - Saat elle girildiğinde uygun değilse sistem **nedenini açıklayarak uyarır** ve boş saat önerir. Hizmet süresi çakışma hesabına dahildir (ör. 30 dk'lık muayene 10:00'a alındıysa 09:45 ve 10:15 de dolu sayılır).
@@ -109,6 +110,7 @@ erDiagram
         string Irk
         date DogumTarihi
         decimal Kilo
+        string FotografYolu
         string SahipId FK
     }
     AsiKaydi {
@@ -153,8 +155,9 @@ erDiagram
 
 | | |
 |---|---|
+| ![Ana sayfa](docs/ekran/ana-sayfa.png) <br/> Ana sayfa | ![Çalışma saatleri](docs/ekran/calisma-saatleri.png) <br/> Admin – klinik çalışma saatleri |
 | ![Üye ol](docs/ekran/uye-ol.png) <br/> Üye ol (istemci tarafı doğrulama) | ![Hayvanlarım](docs/ekran/hayvanlarim.png) <br/> Hayvanlarım |
-| ![Aşı takvimi](docs/ekran/hayvan-detay.png) <br/> Hayvan detayı ve aşı takvimi | ![Randevu al](docs/ekran/randevu-al.png) <br/> Randevu al – uygun saatler |
+| ![Aşı takvimi](docs/ekran/hayvan-detay.png) <br/> Hayvan detayı (fotoğraf) ve aşı takvimi | ![Randevu al](docs/ekran/randevu-al.png) <br/> Randevu al – uygun saatler |
 | ![Çakışma uyarısı](docs/ekran/randevu-cakisma.png) <br/> Uygun olmayan saat uyarısı | ![Randevularım](docs/ekran/randevularim.png) <br/> Randevularım |
 | ![Hekim paneli](docs/ekran/hekim-paneli.png) <br/> Hekim paneli – onay/ret | ![Muayene notu](docs/ekran/muayene-notu.png) <br/> Muayene notu |
 | ![Admin paneli](docs/ekran/admin-panel.png) <br/> Admin paneli | ![Veteriner formu](docs/ekran/veteriner-form.png) <br/> Veteriner ekleme (uzmanlık, hizmet, müsaitlik) |
@@ -265,5 +268,7 @@ npx.cmd @modelcontextprotocol/inspector
    dotnet ef database update --project VetKlinik
    ```
 3. Çalıştırın: `dotnet run --project VetKlinik --launch-profile https` → `https://localhost:7002`
+
+Hayvan fotoğrafları `VetKlinik/wwwroot/uploads/hayvanlar` klasörüne kaydedilir (bu klasör `.gitignore` ile depoya alınmaz).
 
 İlk açılışta roller (Admin, Veteriner, Uye), admin hesabı, örnek hizmetler, uzmanlıklar ve klinik çalışma saatleri otomatik oluşturulur.
